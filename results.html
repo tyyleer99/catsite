@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>CatSearch Results 🐱</title>
+
+<style>
+:root {
+    --bg: #181818;
+    --text: white;
+    --box: #222;
+    --accent: #ff66cc;
+}
+
+[data-theme="light"] {
+    --bg: #ffffff;
+    --text: #000000;
+    --box: #f1f1f1;
+    --accent: #d6007f;
+}
+
+body {
+    margin: 0;
+    font-family: Arial;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.top {
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #333;
+}
+
+input {
+    width: 400px;
+    padding: 10px;
+    border-radius: 20px;
+    border: none;
+    background: var(--box);
+    color: var(--text);
+}
+
+.results {
+    width: 750px;
+    margin: 30px auto;
+}
+
+.result {
+    background: var(--box);
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+a {
+    color: var(--accent);
+    font-size: 18px;
+    text-decoration: none;
+}
+
+.link {
+    font-size: 12px;
+    color: gray;
+}
+
+button {
+    background: var(--box);
+    border: none;
+    padding: 8px 10px;
+    color: var(--text);
+    border-radius: 8px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top">
+    <div>🐱 CatSearch</div>
+    <div>
+        <input id="box">
+        <button onclick="home()">🏠</button>
+        <button onclick="toggleTheme()">🌓</button>
+    </div>
+</div>
+
+<div class="results" id="results">Loading...</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+let q = params.get("q") || "";
+
+document.getElementById("box").value = q;
+
+/* REAL DuckDuckGo API */
+fetch("https://api.duckduckgo.com/?q=" + encodeURIComponent(q) + "&format=json&no_redirect=1&no_html=1")
+.then(res => res.json())
+.then(data => {
+
+    let html = "";
+
+    // 🧠 instant answer
+    if (data.AbstractText) {
+        html += `
+        <div class="result">
+            <div class="link">${data.AbstractURL || ""}</div>
+            <a href="${data.AbstractURL}" target="_blank">${data.Heading}</a>
+            <p>${data.AbstractText}</p>
+        </div>`;
+    }
+
+    // 🔎 related topics
+    if (data.RelatedTopics) {
+        data.RelatedTopics.forEach(item => {
+            if (item.Text && item.FirstURL) {
+                html += `
+                <div class="result">
+                    <div class="link">${item.FirstURL}</div>
+                    <a href="${item.FirstURL}" target="_blank">${item.Text}</a>
+                </div>`;
+            }
+        });
+    }
+
+    document.getElementById("results").innerHTML =
+        html || "<p>No results found 😿</p>";
+})
+.catch(() => {
+    document.getElementById("results").innerHTML =
+        "<p>Error loading results 😿</p>";
+});
+
+/* navigation */
+function home() {
+    window.location.href = "index.html";
+}
+
+/* theme */
+function toggleTheme() {
+    let current = document.documentElement.getAttribute("data-theme");
+
+    if (current === "light") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("theme", "dark");
+    } else {
+        document.documentElement.setAttribute("data-theme", "light");
+        localStorage.setItem("theme", "light");
+    }
+}
+
+let saved = localStorage.getItem("theme");
+document.documentElement.setAttribute("data-theme", saved || "dark");
+</script>
+
+</body>
+</html>

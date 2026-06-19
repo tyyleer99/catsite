@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>CatSearch 🐱</title>
+
+<style>
+:root {
+    --bg: #202124;
+    --text: white;
+    --box: #303134;
+    --accent: #ff66cc;
+}
+
+[data-theme="light"] {
+    --bg: #ffffff;
+    --text: #000000;
+    --box: #f1f1f1;
+    --accent: #d6007f;
+}
+
+body {
+    margin: 0;
+    font-family: Arial;
+    background: var(--bg);
+    color: var(--text);
+    text-align: center;
+    transition: 0.3s;
+}
+
+.logo {
+    font-size: 70px;
+    margin-top: 120px;
+}
+
+input {
+    width: 600px;
+    max-width: 80%;
+    padding: 15px;
+    border-radius: 30px;
+    border: none;
+    outline: none;
+    background: var(--box);
+    color: var(--text);
+    font-size: 16px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    background: var(--box);
+    color: var(--text);
+}
+
+button:hover {
+    outline: 1px solid var(--accent);
+}
+
+.topbar {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <button onclick="toggleTheme()">🌓 Theme</button>
+</div>
+
+<div class="logo">🐱 CatSearch</div>
+
+<input id="q" placeholder="Search the web or type a URL...">
+
+<br>
+
+<button onclick="search()">Search</button>
+<button onclick="catMode()">🐱 Cat Mode</button>
+
+<script>
+function search() {
+    let q = document.getElementById("q").value.trim();
+    if (!q) return;
+
+    // 🌐 URL DETECTION
+    let isUrl = q.includes(".") && !q.includes(" ");
+
+    if (isUrl) {
+        if (!q.startsWith("http://") && !q.startsWith("https://")) {
+            q = "https://" + q;
+        }
+        window.location.href = q;
+        return;
+    }
+
+    // 🔎 normal search
+    window.location.href = "results.html?q=" + encodeURIComponent(q);
+}
+
+// 🐱 Cat Mode (forces cat-related search boost)
+function catMode() {
+    let q = document.getElementById("q").value.trim();
+    let catQuery = q + " cats floppa kitten big cat meme";
+    window.location.href = "results.html?q=" + encodeURIComponent(catQuery);
+}
+
+// 🌙 theme
+function toggleTheme() {
+    let current = document.documentElement.getAttribute("data-theme");
+
+    if (current === "light") {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("theme", "dark");
+    } else {
+        document.documentElement.setAttribute("data-theme", "light");
+        localStorage.setItem("theme", "light");
+    }
+}
+
+let saved = localStorage.getItem("theme");
+document.documentElement.setAttribute("data-theme", saved || "dark");
+</script>
+
+</body>
+</html>
